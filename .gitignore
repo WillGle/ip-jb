@@ -1,0 +1,30 @@
+# Legacy iOS Kit and Apple firmware are not part of this repo
+Legacy-iOS-Kit/
+wiki/
+*.ipsw
+*.shsh
+*.shsh2
+*.dfu
+*.im4p
+*.img3
+*.dmg
+*.bbfw
+
+# Local runtime state
+host-bin/
+logs/
+saved/
+tmp*/
+result
+result-*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/

@@ -1,0 +1,7 @@
+# iPhone3,1 IPSW checksums.
+# Format: build | version | filename | size | md5 | sha1 | sha256 | url
+# Source of truth: AppleDB (https://api.appledb.dev/ios/iOS;<build>.json).
+# Note: ipsw.me lists a stale SHA1 for 5.1.1 9B206. The AppleDB SHA1 below is
+# the one that matches the actual Apple CDN file. MD5 and size also match.
+9B206 | 5.1.1 | iPhone3,1_5.1.1_9B206_Restore.ipsw | 821442817 | a4f25b2af99580f1e69c8277d0208237 | a03a29c4dd2016edb3da72c3e26e30fbf0f42b2f | a3703857bc978bb94886dbe68dedd8fa447552209898d9dff6ecb19db233c195 | https://secure-appldnld.apple.com/iOS5.1.1/041-4293.20120427.3DRyb/iPhone3,1_5.1.1_9B206_Restore.ipsw
+11D257 | 7.1.2 | iPhone3,1_7.1.2_11D257_Restore.ipsw | 1204958925 | 6ed6cb1c2eac7177f96c9fbcf04a4f34 | 81da17b3e893a61508fe203849b7e1f60e2127b1 | 8df4acce2cc2989ad159f980dd65a4bdc8c9eab4000e35169baa70ceb8749b2d | https://secure-appldnld.apple.com/iOS7.1/031-4812.20140627.cq6y8/iPhone3,1_7.1.2_11D257_Restore.ipsw

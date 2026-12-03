@@ -1,0 +1,13 @@
+This project orchestrates Legacy iOS Kit but does not include its source code.
+
+Legacy iOS Kit
+  https://github.com/LukeZGD/Legacy-iOS-Kit
+  Copyright (C) LukeZGD and contributors
+  Licensed under the GNU General Public License v3.0 (GPL-3.0).
+
+Apple IPSWs, SHSH blobs, and Apple firmware components are not included.
+They remain the property of Apple Inc. and are subject to Apple's terms.
+
+The optional tweak appendix in docs/08-recommended-tweaks.md mentions
+third-party packages for legacy hardware. No third-party package files are
+bundled. Respect the licenses and purchase terms of any paid software.
