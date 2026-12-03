@@ -133,65 +133,54 @@ iOS 5 Safari fails on many modern sites because of:
 - TLS/cipher changes;
 - modern JavaScript/CSS.
 
-`scripts/news-portal.py` and `scripts/web-gateway.py` solve this by fetching on
-the host and serving simple HTTP/HTML to the phone.
-
-The battery profile keeps the WiFi/Bluetooth daemons loaded; enable **WiFi** in
-Settings when you want to browse, then turn it off again. The phone cannot reach
-these portals with WiFi off (cellular data is not used by default).
-
-### News portal (RSS)
+`scripts/simple-web.py` solves this with **one page and one input**. The easiest
+way is the USB tunnel; no WiFi, LAN, or firewall changes are needed:
 
 ```bash
-python3 scripts/news-portal.py --host 0.0.0.0 --port 8080
+./scripts/web-tunnel.sh
 ```
 
-Edit `config/news-feeds.txt` (`Name|URL` per line). On the phone open:
+On the phone, open Safari and go to:
 
 ```text
-http://<host-lan-ip>:8080/
+http://127.0.0.1:8080/
 ```
 
-The portal renders feed items and an article reader. It uses a desktop user
-agent so feeds that serve an empty mobile feed (e.g. VnExpress) still work.
+Type a URL (`google.com`, `vnexpress.net`) or search words; press **Đi**. The
+server fetches the page with modern TLS, rewrites links/images through the
+gateway, and returns simple HTML. Search words use Bing's RSS results, so Google
+pages also get a working search box. If Chromium is installed on the host, the
+gateway automatically uses it for JS-heavy pages; otherwise it falls back to a
+plain fetch.
 
-On NixOS, allow the LAN ports in `configuration.nix` if the firewall is enabled:
+Stop the tunnel with:
+
+```bash
+./scripts/web-tunnel.sh --stop
+```
+
+The phone's WiFi itself is connected to “Will” (the logs showed
+`192.168.1.183`); the LAN gateway port was blocked by the host firewall. If you
+want untethered WiFi browsing, run `python3 scripts/simple-web.py --port 8080`
+instead and allow port 8080:
 
 ```nix
-networking.firewall.allowedTCPPorts = [ 8080 8090 ];
+networking.firewall.allowedTCPPorts = [ 8080 ];
 ```
 
-### Web gateway (arbitrary URLs, reader mode)
+Then open `http://<host-lan-ip>:8080/`. The USB tunnel is simpler and uses less
+battery because WiFi can stay off.
 
-```bash
-python3 scripts/web-gateway.py --host 0.0.0.0 --port 8090
-```
-
-Open:
-
-```text
-http://<host-lan-ip>:8090/
-```
-
-Enter any `http://` or `https://` URL. The gateway:
-
-- fetches with modern TLS on the host;
-- extracts title/article text;
-- proxies images through `/img?url=...`;
-- rewrites links through `/browse?url=...`;
-- optionally renders JavaScript with headless Chromium.
-
-For JS-heavy pages, tick “render JS” (`&render=1`). Install Chromium on the host
-(`nix shell nixpkgs#chromium`) and make sure `chromium` is in `PATH`. Without
-Chromium the gateway falls back to a plain fetch.
+The old `news-portal.py` (RSS) and `web-gateway.py` (reader/render modes) are
+still in the repo for power users, but they are not needed for normal browsing.
 
 Limits: the gateway cannot bypass logins, CAPTCHA, Cloudflare challenges, DRM,
 or sites that require native apps. It is a reader/proxy, not a full browser.
 
 ## Security
 
-- Both servers are meant for the LAN. Do not expose them directly to the
-  internet.
+- The gateway is meant for the LAN or the USB tunnel. Do not expose it directly
+  to the internet.
 - `config/navidrome.env` is git-ignored; do not commit real credentials.
 - The gateway can fetch arbitrary URLs from the host network; keep it on a
   trusted LAN.
@@ -205,6 +194,5 @@ or sites that require native apps. It is a reader/proxy, not a full browser.
 ./scripts/navidrome-import.sh --list
 ./scripts/navidrome-import.sh --album <ID>
 ./scripts/youtube-import.sh --url 'https://youtu.be/...'
-python3 scripts/news-portal.py --port 8080
-python3 scripts/web-gateway.py --port 8090
+./scripts/web-tunnel.sh    # Safari on phone: http://127.0.0.1:8080/
 ```

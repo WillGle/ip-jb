@@ -69,12 +69,11 @@ sudo ./scripts/setup-udev.sh
 ./scripts/battery-profile.sh --profile safe --status
 ./scripts/battery-profile.sh --profile aggressive --apply
 
-# 10. Optional: cull apps, import Navidrome music/YouTube, run web portals (docs/12)
+# 10. Optional: cull apps, import Navidrome music/YouTube, run the simple web
 ./scripts/dumbphone-apps.sh --dry-run
 ./scripts/navidrome-import.sh --list      # needs config/navidrome.env
 ./scripts/youtube-import.sh --url 'https://youtu.be/...'
-python3 scripts/news-portal.py --port 8080
-python3 scripts/web-gateway.py --port 8090
+./scripts/web-tunnel.sh                   # Safari on phone: http://127.0.0.1:8080/
 ```
 
 If a driver stalls, attach to its tmux session and continue manually:
@@ -153,8 +152,10 @@ iOS 5.1.1 (9B206), activated, Cydia + Melder, OpenSSH
 | `scripts/navidrome-import.sh` | Download a Navidrome album/playlist and import it into Music |
 | `scripts/navidrome.py` | Small Subsonic/OpenSubsonic API client used by the importer |
 | `scripts/youtube-import.sh` | Download YouTube with yt-dlp and import into Videos |
-| `scripts/news-portal.py` | RSS → simple HTML portal for iOS 5 Safari |
-| `scripts/web-gateway.py` | Host-side TLS/JS web gateway with reader mode and Chromium option |
+| `scripts/simple-web.py` | One-box web gateway for iOS 5: type URL/search, press Go |
+| `scripts/web-tunnel.sh` | Expose the gateway over USB; Safari opens 127.0.0.1:8080 |
+| `scripts/news-portal.py` | Optional RSS → simple HTML portal |
+| `scripts/web-gateway.py` | Advanced reader/proxy gateway (optional) |
 | `scripts/collect-logs.sh` | Collect and scrub logs before sharing |
 | `scripts/test.sh` | Syntax/consistency checks |
 
