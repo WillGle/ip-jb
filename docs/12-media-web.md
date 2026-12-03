@@ -136,6 +136,10 @@ iOS 5 Safari fails on many modern sites because of:
 `scripts/news-portal.py` and `scripts/web-gateway.py` solve this by fetching on
 the host and serving simple HTTP/HTML to the phone.
 
+The battery profile keeps the WiFi/Bluetooth daemons loaded; enable **WiFi** in
+Settings when you want to browse, then turn it off again. The phone cannot reach
+these portals with WiFi off (cellular data is not used by default).
+
 ### News portal (RSS)
 
 ```bash
@@ -150,6 +154,12 @@ http://<host-lan-ip>:8080/
 
 The portal renders feed items and an article reader. It uses a desktop user
 agent so feeds that serve an empty mobile feed (e.g. VnExpress) still work.
+
+On NixOS, allow the LAN ports in `configuration.nix` if the firewall is enabled:
+
+```nix
+networking.firewall.allowedTCPPorts = [ 8080 8090 ];
+```
 
 ### Web gateway (arbitrary URLs, reader mode)
 

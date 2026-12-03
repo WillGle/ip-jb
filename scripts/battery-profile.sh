@@ -44,8 +44,9 @@ SAFE_DAEMONS=(
   com.apple.librariand
 )
 
-# Aggressive: also drop push/iMessage, location, voice assets, WiFi, Bluetooth.
-# Use only if you truly use this as a calls/SMS-only device.
+# Aggressive: also drop push/iMessage, location, and voice assets. WiFi and
+# Bluetooth daemons stay loaded so the Settings toggles keep working; turn the
+# radios off in Settings when you do not need them.
 AGGRESSIVE_DAEMONS=(
   com.apple.apsd
   com.apple.imagent
@@ -55,10 +56,6 @@ AGGRESSIVE_DAEMONS=(
   com.apple.geod
   com.apple.voiced
   com.apple.vsassetd
-  com.apple.BTServer
-  com.apple.wifid
-  com.apple.wifiFirmwareLoader
-  com.apple.wapic
 )
 
 PROFILE="safe"
@@ -75,8 +72,9 @@ safe (default):
   WiFi/Bluetooth toggles, and SSH keep working.
 
 aggressive:
-  safe + push/iMessage, location, voice assets, WiFi, and Bluetooth daemons.
-  WiFi/Bluetooth Settings toggles will not work until --restore.
+  safe + push/iMessage, location, and voice assets. WiFi/Bluetooth daemons
+  stay loaded so the Settings toggles keep working; turn those radios off in
+  Settings when you do not need them.
 
 --status   show loaded/disabled state (default)
 --apply    unload -w the selected jobs (persists via launchd overrides)

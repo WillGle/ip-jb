@@ -17,11 +17,11 @@ Measured after cleanup:
 
 ```text
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/disk0s1s1  1.2G  741M  431M  64% /
-Inodes          151376 96279 55097 64%
+/dev/disk0s1s1  1.2G  748M  424M  64% /
+Inodes          151376 97200 54176 65%
 ```
 
-That is **+287 MB free** and **+36.7k free inodes**, with a successful reboot and
+That is **+280 MB free** and **+35.8k free inodes**, with a successful reboot and
 all symlinks intact.
 
 ## Where the space goes

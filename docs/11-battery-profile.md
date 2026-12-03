@@ -34,17 +34,17 @@ it is on-demand and does not drain the battery while idle.
 
 ### aggressive profile
 
-Adds the radios and messaging/location jobs:
+Adds the push/messaging/location/voice jobs:
 
 - `apsd` (push), `imagent`, `imtransferagent`, `imtranscoderagent` (iMessage/FaceTime)
 - `locationd`, `geod` (Location Services)
 - `voiced`, `vsassetd` (voice assets)
-- `BTServer`, `wifid`, `wifiFirmwareLoader`, `wapic` (Bluetooth/WiFi)
 
 On this device the aggressive profile was applied. Calls and SMS still work
 because `CommCenter`, `CommCenterMobileHelper`, and the baseband helpers stay
-loaded. WiFi/Bluetooth are off at the daemon level, so the Settings toggles will
-not bring them back until you restore the profile.
+loaded. WiFi and Bluetooth daemons stay loaded so their Settings toggles keep
+working; for battery, leave both radios OFF and turn them on only for web,
+music sync, or a headset.
 
 ### Preferences changed
 
@@ -78,16 +78,9 @@ After `--apply`, reboot and test calls, SMS, camera, photos, music, and SSH. On
 the tested device SSH returned in ~45 seconds after an aggressive-profile reboot,
 SpringBoard and `CommCenter` were running, and `verify-post.sh` passed.
 
-If you only need WiFi temporarily:
-
-```bash
-# over SSH
-launchctl load -w /System/Library/LaunchDaemons/com.apple.wifid.plist
-launchctl load -w /System/Library/LaunchDaemons/com.apple.wifiFirmwareLoader.plist
-# when done
-launchctl unload -w /System/Library/LaunchDaemons/com.apple.wifid.plist
-launchctl unload -w /System/Library/LaunchDaemons/com.apple.wifiFirmwareLoader.plist
-```
+WiFi and Bluetooth are controlled from **Settings**; no profile restore is needed.
+Turn them on only while using Safari/the web gateway, syncing music, or a
+Bluetooth headset, then turn them off again.
 
 ## What to expect
 
@@ -106,20 +99,22 @@ launchctl unload -w /System/Library/LaunchDaemons/com.apple.wifiFirmwareLoader.p
 
 With aggressive applied, these do **not** work until restored:
 
-- WiFi and Bluetooth (including AirDrop-style transfers; iPhone 4 has no AirDrop)
 - iMessage/FaceTime and push notifications
 - Location Services, Maps, geotagged photos
 - App Store/iTunes Store updates, Game Center, Spotlight search, iCloud backup
-- Cydia/apt on-device downloads; use host-side downloads over USB/SSH instead
+- Cydia/apt works when WiFi is on, but host-side Navidrome/YouTube import over
+  USB is more battery-friendly
 
+WiFi and Bluetooth still work through Settings; keep them off when not needed.
 To go back to a normal phone, run:
 
 ```bash
 ./scripts/battery-profile.sh --profile aggressive --restore
 ```
 
-Then re-enable WiFi/Bluetooth/Location in Settings. If a reboot is needed, do it
-after restoring.
+Then re-enable Location in Settings. WiFi/Bluetooth are already controllable from
+Settings; a reboot is only needed if you want the restored push/location jobs
+started cleanly.
 
 ## Next storage/performance steps
 
