@@ -199,6 +199,29 @@ ssh -o HostKeyAlgorithms=+ssh-rsa \
 
 iOS 5's userland is minimal. Use `sed -n '1,20p'` or `grep -m`.
 
+### Wi-Fi associates but no traffic
+
+On this iPhone 4 the Wi-Fi link joins “Will”, gets `192.168.1.183` and a valid
+router/DNS configuration, yet every outbound TCP connection times out or fails
+with `No route to host`. The kernel log shows the transmit path failing:
+
+```text
+AppleBCMWLANBusInterfaceSdio::txPacketChain(): Error sending frame
+AppleBCMWLANCore::doOutputPacketChain(): Packet transmission failure
+```
+
+This is not a DNS or certificate problem. The usable path is the USB Safari
+proxy:
+
+```bash
+./scripts/web-tunnel.sh
+./scripts/device-web-proxy.sh --enable
+```
+
+Safari then browses real HTTPS sites through the USB cable. If the Wi-Fi
+hardware is repaired later, remove the proxy with
+`./scripts/device-web-proxy.sh --disable` and reboot.
+
 ### Battery drains quickly
 
 Check battery health first:

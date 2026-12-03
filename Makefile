@@ -1,6 +1,6 @@
 SHELL := /usr/bin/env bash
 
-.PHONY: help setup fetch udev check dfu downgrade verify tweaks space battery apps news web web-usb test clean
+.PHONY: help setup fetch udev check dfu downgrade verify tweaks space battery apps news web web-usb web-proxy test clean
 
 help:
 	@echo "iPhone 4 iOS 7.1.2 -> 5.1.1 runbook"
@@ -16,9 +16,10 @@ help:
 	@echo "  make space      Show the optional asset offload plan (dry run)"
 	@echo "  make battery    Show battery-profile daemon status"
 	@echo "  make apps       Show the dumb-phone app cull plan (dry run)"
-	@echo "  make news       Start the RSS news portal on :8081"
-	@echo "  make web        Start the simple web gateway on :8080 (WiFi/LAN fallback)"
-	@echo "  make web-usb    Start USB tunnel; Safari: install profile, browse Safari"
+	@echo "  make news       Start the RSS news portal on :8090"
+	@echo "  make web        Start the simple web gateway on :8080 (fallback)"
+	@echo "  make web-usb    Start the USB Safari proxy :8081 and fallback gateway :8080"
+	@echo "  make web-proxy  Enable the USB Safari proxy on the phone (one-time)"
 	@echo "  make test       Run syntax and consistency checks"
 	@echo "  make clean      Remove local logs and runtime markers"
 
@@ -56,13 +57,16 @@ apps:
 	./scripts/dumbphone-apps.sh --dry-run
 
 news:
-	python3 scripts/news-portal.py --port 8081
+	python3 scripts/news-portal.py --port 8090
 
 web:
 	python3 scripts/simple-web.py --port 8080
 
 web-usb:
 	./scripts/web-tunnel.sh
+
+web-proxy:
+	./scripts/device-web-proxy.sh --enable
 
 test:
 	./scripts/test.sh

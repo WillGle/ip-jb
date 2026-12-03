@@ -69,13 +69,14 @@ sudo ./scripts/setup-udev.sh
 ./scripts/battery-profile.sh --profile safe --status
 ./scripts/battery-profile.sh --profile aggressive --apply
 
-# 10. Optional: cull apps, import Navidrome/YouTube, and install root CAs
+# 10. Optional: cull apps, import Navidrome/YouTube, and set up web
 ./scripts/dumbphone-apps.sh --dry-run
 ./scripts/navidrome-import.sh --list      # needs config/navidrome.env
 ./scripts/youtube-import.sh --url 'https://youtu.be/...'
-./scripts/web-tunnel.sh
-# Safari on phone: open http://127.0.0.1:8080/roots.mobileconfig once.
-# Then browse HTTPS sites directly in Safari. Gateway is fallback only.
+./scripts/web-tunnel.sh                   # USB proxy :8081 + gateway :8080
+./scripts/device-web-proxy.sh --enable    # one-time Safari proxy setting
+# Safari on phone: browse https://gleworks.io.vn directly over USB.
+# Fallback gateway: http://127.0.0.1:8080/
 ```
 
 If a driver stalls, attach to its tmux session and continue manually:
@@ -131,7 +132,7 @@ iOS 5.1.1 (9B206), activated, Cydia + Melder, OpenSSH
 | [`docs/09-references.md`](docs/09-references.md) | Upstream docs, APIs, credits |
 | [`docs/10-space-cleanup.md`](docs/10-space-cleanup.md) | 88% → 64% system-partition cleanup, symlink offload, APT fixes |
 | [`docs/11-battery-profile.md`](docs/11-battery-profile.md) | Safe/aggressive launchd battery profile for a dumb-phone setup |
-| [`docs/12-media-web.md`](docs/12-media-web.md) | App cull, Navidrome → Music, YouTube → Videos, news/web gateway |
+| [`docs/12-media-web.md`](docs/12-media-web.md) | App cull, Navidrome → Music, YouTube → Videos, USB Safari proxy |
 | [`docs/menu-map.md`](docs/menu-map.md) | Exact Legacy iOS Kit menu choices |
 
 ## Scripts
@@ -154,9 +155,12 @@ iOS 5.1.1 (9B206), activated, Cydia + Melder, OpenSSH
 | `scripts/navidrome-import.sh` | Download a Navidrome album/playlist and import it into Music |
 | `scripts/navidrome.py` | Small Subsonic/OpenSubsonic API client used by the importer |
 | `scripts/youtube-import.sh` | Download YouTube with yt-dlp and import into Videos |
+| `scripts/usb-safari-proxy.py` | HTTP/HTTPS CONNECT proxy for normal Safari over USB |
+| `scripts/device-web-proxy.sh` | Point the phone's Wi-Fi service at the USB proxy |
 | `scripts/simple-web.py` | One-box web gateway for iOS 5: fallback when Safari fails |
+| `scripts/inject-truststore.py` | Add modern roots to a TrustStore.sqlite3 copy safely |
 | `scripts/build-root-profile.py` | Build the modern root CA `.mobileconfig` |
-| `scripts/web-tunnel.sh` | Expose the root profile/gateway over USB; Safari 127.0.0.1:8080 |
+| `scripts/web-tunnel.sh` | Expose the Safari proxy and fallback gateway over USB |
 | `scripts/news-portal.py` | Optional RSS → simple HTML portal |
 | `scripts/web-gateway.py` | Advanced reader/proxy gateway (optional) |
 | `scripts/collect-logs.sh` | Collect and scrub logs before sharing |

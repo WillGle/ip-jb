@@ -125,54 +125,116 @@ For actual streaming/search in Safari, the only viable route is a host-side
 gateway (below) with a YouTube resolver; the stock app and current YouTube web
 UI are not usable on 5.1.1.
 
-## Web: Safari first, gateway only as fallback
+## Web: Safari first over USB, gateway fallback
 
-Use **Safari directly** for normal browsing. Install the modern root CA profile
-once so HTTPS sites that use Let's Encrypt/Google Trust Services/DigiCert work:
+The phone's Wi-Fi link associates to “Will” and gets `192.168.1.183`, but the
+kernel logs SDIO transmit errors and every outbound TCP connection times out
+(`connect: No route to host`). Wi-Fi is receive-only on this unit; the usable
+internet path is USB.
 
-1. Keep the phone on USB and run `./scripts/web-tunnel.sh`.
-2. In Safari, open `http://127.0.0.1:8080/roots.mobileconfig`.
-3. Install the profile (Settings → General → Profile → Install).
-4. Open sites normally, e.g. `https://gleworks.io.vn`.
+`scripts/web-tunnel.sh` starts two host-side services and exposes them through
+one reverse SSH tunnel over the USB cable:
 
-`gleworks.io.vn` is static HTML/CSS and uses a Cloudflare certificate chained to
-**GTS Root R4**; the profile includes GTS R1–R4, ISRG Root X1/X2, DigiCert G2,
-and other current roots. After installing it, Safari should render the real page
-with its original CSS instead of the gateway's simplified text.
+- `127.0.0.1:8081` — HTTP/HTTPS CONNECT proxy for normal Safari. TLS stays
+  end-to-end; the host never sees decrypted traffic.
+- `127.0.0.1:8080` — simple reader gateway, fallback only.
 
-If a page still fails because of JavaScript/CSS or an untrusted certificate,
-then use the gateway as a fallback:
+Enable the Safari proxy once:
 
 ```bash
 ./scripts/web-tunnel.sh
+./scripts/device-web-proxy.sh --enable
 ```
 
-Open `http://127.0.0.1:8080/`, paste the URL, press **Đi**. The gateway is not
-the default and does not try to replace Safari; it is only there for pages that
-Safari cannot open.
+`device-web-proxy.sh` writes `HTTPProxy`/`HTTPSProxy = 127.0.0.1:8081` into the
+Wi-Fi service in `/var/preferences/SystemConfiguration/preferences.plist` and
+restarts `configd`. The setting persists across reboots. If `scutil --proxy`
+is still empty after the restart, reboot once. Disable it with:
 
-iOS 5 Safari fails on some sites because of:
+```bash
+./scripts/device-web-proxy.sh --disable
+```
 
-- missing modern roots (fixed by the profile above);
-- modern JavaScript/CSS (not fixable without a newer WebKit);
-- TLS/cipher choices on the server.
+With the USB cable connected and `./scripts/web-tunnel.sh` running, open Safari
+and browse normally: `https://gleworks.io.vn`, `https://www.google.com`. The
+host proxy only forwards bytes; Safari still parses the original HTML/CSS and
+validates the site certificate. The gateway's simplified output is not used.
 
-For a site you control, set Cloudflare's minimum TLS to 1.0/1.2 and enable
-legacy client support/RSA if Safari still refuses the ECDSA certificate.
+### Certificates
 
-The battery profile keeps the WiFi/Bluetooth daemons loaded; enable **WiFi** in
-Settings when you want to browse, then turn it off again. The gateway and the
-profile download also work over the USB tunnel with WiFi off.
+The phone trust store `/private/var/Keychains/TrustStore.sqlite3` was replaced
+with a 37-root modern bundle. The original is backed up at
+`/private/var/ipjb-offload/TrustStore.sqlite3.before-modern-roots`. The bundle
+includes GTS Root R1–R4, ISRG Root X1/X2, DigiCert Global/Trusted/Assured ID
+G2–G4, GlobalSign R3/R4/R5/R6/E46/R46, Amazon, Entrust, GeoTrust, GoDaddy,
+Starfield, USERTrust, and COMODO roots. Each row is:
+
+- `sha1` = SHA-1 of the DER certificate;
+- `subj` = normalized subject (PrintableString values uppercased, spaces
+  collapsed);
+- `tset` = the standard empty-array plist;
+- `data` = the DER certificate.
+
+To rebuild or extend the trust store, work on a copy and use the injection
+helper (it validates SHA-1/subject normalisation and runs `integrity_check`):
+
+```bash
+scp -P 2226 root@127.0.0.1:/private/var/Keychains/TrustStore.sqlite3 /tmp/
+python3 scripts/inject-truststore.py \
+    --db /tmp/TrustStore.sqlite3 \
+    --profile config/modern-roots.mobileconfig \
+    --out /tmp/TrustStore.new.sqlite3
+```
+
+The helper reproduces all 32 stock rows byte-for-byte before adding anything.
+
+`config/modern-roots.mobileconfig` is the normal UI alternative (the same 37 roots).
+Serve it with `./scripts/web-tunnel.sh`, open
+`http://127.0.0.1:8080/roots.mobileconfig` in Safari, and install the profile
+from Settings → General → Profile.
+
+### What still fails
+
+Some sites now require AES-GCM-only TLS 1.2. iOS 5.1.1's SecureTransport offers
+CBC suites but not GCM, so Safari cannot complete the handshake even with the
+right root. Examples:
+
+- `letsencrypt.org` — only `ECDHE-ECDSA-AES128-GCM-SHA256`;
+- `vnexpress.net` — only `ECDHE-RSA-AES128-GCM-SHA256`.
+
+`gleworks.io.vn` and Google still offer a CBC suite and work. For GCM-only
+sites, use the gateway fallback:
+
+```bash
+./scripts/web-tunnel.sh
+# Safari: http://127.0.0.1:8080/ , paste URL, press Đi
+```
+
+The gateway fetches with modern TLS, rewrites links/images, and returns simple
+HTML. It is a reader/proxy, not a full browser: logins, CAPTCHA, DRM, and
+JS-heavy apps may still fail. It is not the default.
+
+For a site you control, keep a CBC suite enabled at the origin/Cloudflare
+(`ECDHE-ECDSA-AES128-SHA` or `ECDHE-RSA-AES128-SHA`) and keep TLS 1.2 enabled.
+
+### USB required
+
+Because the Wi-Fi transmit path is broken, Safari cannot browse when the USB
+cable is unplugged. Reconnect USB and run `./scripts/web-tunnel.sh`. Use
+`./scripts/device-web-proxy.sh --disable` if the Wi-Fi hardware is repaired
+later and you want direct Wi-Fi again.
 
 ## Security
 
-- The gateway is meant for the LAN or the USB tunnel. Do not expose it directly
-  to the internet.
-- `config/navidrome.env` is git-ignored; do not commit real credentials.
+- The proxy and gateway bind to host loopback and are exposed only through the
+  USB reverse tunnel. Do not expose either port on the LAN or internet.
+- The proxy is a blind CONNECT tunnel; it does not intercept or decrypt TLS.
+  Safari validates the real site certificate end-to-end.
 - The gateway can fetch arbitrary URLs from the host network; keep it on a
-  trusted LAN.
+  trusted host.
+- `config/navidrome.env` is git-ignored; do not commit real credentials.
 - Prefer HTTPS for Navidrome on the host side; the phone sees plain HTTP only on
-  the local network.
+  the local USB tunnel.
 
 ## Quick command summary
 
@@ -181,7 +243,8 @@ profile download also work over the USB tunnel with WiFi off.
 ./scripts/navidrome-import.sh --list
 ./scripts/navidrome-import.sh --album <ID>
 ./scripts/youtube-import.sh --url 'https://youtu.be/...'
-./scripts/web-tunnel.sh    # install profile, then browse Safari directly
-# Safari: http://127.0.0.1:8080/roots.mobileconfig  (one-time)
+./scripts/web-tunnel.sh                 # start proxy :8081 + gateway :8080
+./scripts/device-web-proxy.sh --enable  # one-time Safari proxy setting
+# Safari: browse https://gleworks.io.vn or https://www.google.com directly.
 # Fallback only: http://127.0.0.1:8080/
 ```
