@@ -1,6 +1,6 @@
 SHELL := /usr/bin/env bash
 
-.PHONY: help setup fetch udev check dfu downgrade verify tweaks space test clean
+.PHONY: help setup fetch udev check dfu downgrade verify tweaks space battery test clean
 
 help:
 	@echo "iPhone 4 iOS 7.1.2 -> 5.1.1 runbook"
@@ -14,6 +14,7 @@ help:
 	@echo "  make verify     Verify the post-restore state"
 	@echo "  make tweaks     Install the minimal tweak set over SSH"
 	@echo "  make space      Show the optional asset offload plan (dry run)"
+	@echo "  make battery    Show battery-profile daemon status"
 	@echo "  make test       Run syntax and consistency checks"
 	@echo "  make clean      Remove local logs and runtime markers"
 
@@ -42,7 +43,10 @@ tweaks:
 	./scripts/install-minimal.sh --yes
 
 space:
-	./scripts/offload-assets.sh --dry-run
+	./scripts/offload-assets.sh --profile all --dry-run
+
+battery:
+	./scripts/battery-profile.sh --profile safe --status
 
 test:
 	./scripts/test.sh

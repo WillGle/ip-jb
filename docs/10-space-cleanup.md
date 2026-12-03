@@ -1,4 +1,4 @@
-# 10 — System-partition cleanup (88% → 73%)
+# 10 — System-partition cleanup (88% → 64%)
 
 The iPhone 4 has a **1.2 GB system partition** (`/dev/disk0s1s1`) and a **14 GB
 data partition** (`/dev/disk0s1s2`). iOS 5.1.1 plus Cydia and MobileSubstrate
@@ -13,15 +13,15 @@ Filesystem      Size  Used Avail Use% Mounted on
 Inodes          151376 132999 18377 88%
 ```
 
-Measured after the moves in this document:
+Measured after cleanup:
 
 ```text
 Filesystem      Size  Used Avail Use% Mounted on
-/dev/disk0s1s1  1.2G  854M  318M  73% /
-Inodes          151376 110745 40631 74%
+/dev/disk0s1s1  1.2G  741M  431M  64% /
+Inodes          151376 96279 55097 64%
 ```
 
-That is **+174 MB free** and **+22k free inodes**, with a successful reboot and
+That is **+287 MB free** and **+36.7k free inodes**, with a successful reboot and
 all symlinks intact.
 
 ## Where the space goes
@@ -48,8 +48,10 @@ Largest optional files:
 
 ## What was moved
 
-`scripts/offload-assets.sh` copies these to `/private/var/ipjb-offload`, verifies
-the copy, then replaces the originals with symlinks:
+`scripts/offload-assets.sh` copies assets to `/private/var/ipjb-offload`, verifies
+the copy, then replaces the originals with symlinks. It has two profiles:
+
+### core (default, ~180 MB)
 
 | Original path | Size | Used by |
 |---|---:|---|
@@ -58,19 +60,30 @@ the copy, then replaces the originals with symlinks:
 | `.../Fonts/Cache/STHeiti-Medium.ttc` | 15.7 MB | Chinese text |
 | `/System/Library/LinguisticData/zh` | 22.3 MB | Chinese input/learning |
 
-The data partition has ~14 GB free, so this is effectively free storage. The
-files remain readable through the symlinks; Dictionary and Chinese text still
-work if you need them.
+### extra (~113 MB)
 
-> On this device `/private/var/ipjb-offload` measured **223 MB**, although the
-> originals summed to about **181 MB**. iOS stores some system files with HFS+
+| Original path | Size | Used by |
+|---|---:|---|
+| `/Library/Wallpaper/iPhone` | 39 MB | stock wallpapers |
+| `Hiragino*`, `STFangsong/STKaiti/STSong`, Korean Gothic fonts | 44 MB | CJK text |
+| `/Applications/Compass.app` | 31 MB | Compass app |
+
+The data partition has ~14 GB free, so this is effectively free storage. The
+files remain readable through the symlinks; Dictionary, stock wallpapers,
+Compass, and CJK text still work if you need them.
+
+> On this device `/private/var/ipjb-offload` measured **351 MB**, although the
+> originals summed to about **294 MB**. iOS stores some system files with HFS+
 > compression; `cp` writes expanded copies. The system-partition saving is real,
 > and `/private/var` has plenty of room. Restoring an asset needs space for the
 > expanded copy, not the compressed original.
 
 ```bash
-./scripts/offload-assets.sh --dry-run   # show sizes and planned targets
-./scripts/offload-assets.sh --yes       # copy, verify, replace with symlinks
+./scripts/offload-assets.sh --profile core  --dry-run  # what the first pass does
+./scripts/offload-assets.sh --profile core  --yes
+./scripts/offload-assets.sh --profile extra --dry-run  # wallpaper/fonts/Compass
+./scripts/offload-assets.sh --profile extra --yes
+./scripts/offload-assets.sh --profile all   --dry-run  # both on a fresh device
 ```
 
 The script verifies:
@@ -111,14 +124,13 @@ need more testing. Apply only if you need more room:
 
 | Candidate | Saving | Trade-off |
 |---|---:|---|
-| `/Library/Wallpaper/iPhone` | 39 MB | stock wallpapers move to data partition |
-| Remaining CJK fonts (`Hiragino*`, `STFangsong/STKaiti/STSong`, Korean) | ~44 MB | only needed for Chinese/Japanese/Korean text |
-| `/Applications/Compass.app` | 31 MB | Compass app still works through the symlink |
-| Unused `/System/Library/TextInput/TextInput_*.bundle` | ~30 MB | removes keyboards for languages you do not use |
+| Unused `/System/Library/TextInput/TextInput_*.bundle` | ~30 MB | removes keyboards for languages you do not use (keep `en`, `vi`, `emoji`) |
+| `/System/Library/Frameworks/GameKit.framework` | ~40 MB | only games/Game Center need it; moving a framework is riskier than moving an app |
+| `/Library/Ringtones` | 3 MB | keeps only custom ringtones |
+| Unused non-CJK fonts (Arabic, Thai, Indic, etc.) | ~5 MB | only affects those scripts |
 
 Avoid deleting these outright: symlinks keep the feature working and make the
-change reversible. If you do not need Chinese/Japanese/Korean at all, moving
-the remaining CJK fonts is the lowest-risk next step.
+change reversible.
 
 ## APT / Cydia cleanup
 

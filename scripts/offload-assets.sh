@@ -4,34 +4,56 @@ set -euo pipefail
 # shellcheck source=lib.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib.sh"
 
-# Optional assets that are safe to keep on the data partition.
-# The system partition is small (1.2 GB); these files are only used by
-# Dictionary, Chinese fonts, and Chinese language data.
-ASSETS=(
+# Core assets: non-English content that is safe to keep on the data partition.
+CORE_ASSETS=(
   "/Library/Dictionaries"
   "/System/Library/Fonts/Cache/STHeiti-Light.ttc"
   "/System/Library/Fonts/Cache/STHeiti-Medium.ttc"
   "/System/Library/LinguisticData/zh"
 )
 
+# Extra assets: user-visible defaults that still work through a symlink.
+EXTRA_ASSETS=(
+  "/Library/Wallpaper/iPhone"
+  "/System/Library/Fonts/Cache/HiraginoKakuGothicProNW3.otf"
+  "/System/Library/Fonts/Cache/HiraginoKakuGothicProNW6.otf"
+  "/System/Library/Fonts/Cache/HiraginoMinchoProNW3.otf"
+  "/System/Library/Fonts/Cache/HiraginoMinchoProNW6.otf"
+  "/System/Library/Fonts/Cache/STFangsongCore.ttf"
+  "/System/Library/Fonts/Cache/STKaitiCore.ttf"
+  "/System/Library/Fonts/Cache/STSongCore.ttf"
+  "/System/Library/Fonts/Cache/AppleGothic.otf"
+  "/System/Library/Fonts/Cache/AppleSDGothicNeoBold.otf"
+  "/System/Library/Fonts/Cache/AppleSDGothicNeoMedium.otf"
+  "/Applications/Compass.app"
+)
+
+ASSETS=()
 OFFLOAD_ROOT="/private/var/ipjb-offload"
 DRY_RUN=0
 YES=0
+PROFILE="core"
 
 usage() {
   cat <<'EOF'
-Usage: offload-assets.sh [--dry-run] [--yes]
+Usage: offload-assets.sh [--profile core|extra|all] [--dry-run] [--yes]
 
 Moves optional large assets from the 1.2 GB system partition to
-/private/var/ipjb-offload and replaces each with a symlink:
+/private/var/ipjb-offload and replaces each with a symlink.
 
+core profile (default), ~180 MB:
   /Library/Dictionaries                     (~115 MB, Dictionary app)
   /System/Library/Fonts/Cache/STHeiti-*.ttc (~44 MB, Chinese fonts)
   /System/Library/LinguisticData/zh         (~23 MB, Chinese language data)
 
+extra profile, ~115 MB:
+  /Library/Wallpaper/iPhone                 (~39 MB, stock wallpapers)
+  remaining CJK fonts                       (~44 MB)
+  /Applications/Compass.app                 (~31 MB)
+
 Each move is verified (file count for directories, byte compare for files)
-before the original is removed. Reboot/respring afterwards and test
-Dictionary + a Chinese web page if you need those features.
+before the original is removed. Reboot/respring afterwards and test the
+features you rely on.
 
 The data partition has ~14 GB free, so this is reversible: remove the
 symlink and move the directory back.
@@ -40,12 +62,22 @@ EOF
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
+    --profile)
+      [[ $# -ge 2 ]] || die "--profile needs core, extra, or all"
+      PROFILE="$2"; shift 2;;
     --dry-run) DRY_RUN=1; shift;;
     --yes) YES=1; shift;;
     -h|--help) usage; exit 0;;
     *) die "Unknown argument: $1";;
   esac
 done
+
+case "$PROFILE" in
+  core) ASSETS=("${CORE_ASSETS[@]}");;
+  extra) ASSETS=("${EXTRA_ASSETS[@]}");;
+  all) ASSETS=("${CORE_ASSETS[@]}" "${EXTRA_ASSETS[@]}");;
+  *) die "Unknown profile: $PROFILE (use core, extra, or all)";;
+esac
 
 require_kit
 [[ -x "$BIN_DIR/sshpass" && -x "$BIN_DIR/ssh" ]] || die "Bundled ssh/sshpass not found in $BIN_DIR"
