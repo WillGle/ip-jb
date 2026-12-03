@@ -58,6 +58,12 @@ sudo ./scripts/setup-udev.sh
 
 # 7. Verify iOS 5.1.1, activation, Cydia/Melder, SSH, NVRAM, battery
 ./scripts/verify-post.sh
+
+# 8. Optional: minimal tweak set and system-partition cleanup (see docs/10)
+./scripts/install-minimal.sh --dry-run
+./scripts/install-minimal.sh --yes
+./scripts/offload-assets.sh --dry-run
+./scripts/offload-assets.sh --yes
 ```
 
 If a driver stalls, attach to its tmux session and continue manually:
@@ -111,6 +117,7 @@ iOS 5.1.1 (9B206), activated, Cydia + Melder, OpenSSH
 | [`docs/07-troubleshooting.md`](docs/07-troubleshooting.md) | Real issues encountered and fixes |
 | [`docs/08-recommended-tweaks.md`](docs/08-recommended-tweaks.md) | Optional repos/tweaks for speed, battery, UI |
 | [`docs/09-references.md`](docs/09-references.md) | Upstream docs, APIs, credits |
+| [`docs/10-space-cleanup.md`](docs/10-space-cleanup.md) | 88% → 73% system-partition cleanup, symlink offload, APT fixes |
 | [`docs/menu-map.md`](docs/menu-map.md) | Exact Legacy iOS Kit menu choices |
 
 ## Scripts
@@ -125,6 +132,9 @@ iOS 5.1.1 (9B206), activated, Cydia + Melder, OpenSSH
 | `scripts/drive-dfu-ipsw.sh` | Experimental tmux driver for the DFU IPSW step |
 | `scripts/drive-powdersn0w.sh` | Experimental tmux driver for the powdersn0w step |
 | `scripts/verify-post.sh` | Verify 5.1.1, activation, Cydia/Melder, SSH, NVRAM, battery |
+| `scripts/install-minimal.sh` | Download/install the minimal tweak set over SSH |
+| `scripts/build-deb-manifest.py` | Pick newest arm packages from Cydia `Packages` indexes |
+| `scripts/offload-assets.sh` | Move non-English assets to `/private/var` with verified symlinks |
 | `scripts/collect-logs.sh` | Collect and scrub logs before sharing |
 | `scripts/test.sh` | Syntax/consistency checks |
 

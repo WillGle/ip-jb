@@ -1,6 +1,6 @@
 SHELL := /usr/bin/env bash
 
-.PHONY: help setup fetch udev check dfu downgrade verify test clean
+.PHONY: help setup fetch udev check dfu downgrade verify tweaks space test clean
 
 help:
 	@echo "iPhone 4 iOS 7.1.2 -> 5.1.1 runbook"
@@ -12,6 +12,8 @@ help:
 	@echo "  make dfu        Force true DFU via the DFU IPSW (ERASES DATA)"
 	@echo "  make downgrade  Build the jailbroken 5.1.1 IPSW and restore"
 	@echo "  make verify     Verify the post-restore state"
+	@echo "  make tweaks     Install the minimal tweak set over SSH"
+	@echo "  make space      Show the optional asset offload plan (dry run)"
 	@echo "  make test       Run syntax and consistency checks"
 	@echo "  make clean      Remove local logs and runtime markers"
 
@@ -35,6 +37,12 @@ downgrade:
 
 verify:
 	./scripts/verify-post.sh
+
+tweaks:
+	./scripts/install-minimal.sh --yes
+
+space:
+	./scripts/offload-assets.sh --dry-run
 
 test:
 	./scripts/test.sh

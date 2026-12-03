@@ -1,0 +1,15 @@
+# Minimal performance/battery set for iPhone 4 iOS 5.1.1.
+# Format: repo_name | repo_url | package | install_order
+# Dependencies are installed first. apt7 + berkeleydb are bootstrapped
+# separately (see docs/10-space-cleanup.md), which satisfies APT Speed's
+# apt7|apt dependency.
+legacyios | https://repo.legacyios.com/ | preferenceloader | 10
+legacyios | https://repo.legacyios.com/ | com.chpwn.weeloader | 20
+rpetri | https://rpetri.ch/repo/ | com.a3tweaks.flipswitch | 30
+legacyios | https://repo.legacyios.com/ | libactivator | 40
+legacyios | https://repo.legacyios.com/ | com.jamied360.ncsettings | 50
+legacyios | https://repo.legacyios.com/ | org.altervista.exilecom.icleaner | 60
+k0 | https://repo.k0.tel/ | com.koutsie.aptspeed | 65
+k0 | https://repo.k0.tel/ | com.koutsie.boost | 70
+k0 | https://repo.k0.tel/ | com.koutsie.goaway-ota | 80
+k0 | https://repo.k0.tel/ | com.koutsie.bs4ios | 90

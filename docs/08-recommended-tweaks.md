@@ -1,6 +1,9 @@
 # 08 — Optional repos and tweaks
 
 > **Optional.** None of this is needed for the downgrade. Verify the phone is stable on 5.1.1 first, keep OpenSSH, and install one package at a time.
+>
+> The tested minimal set is automated by `scripts/install-minimal.sh`. See
+> [`10-space-cleanup.md`](10-space-cleanup.md) for the 88% → 73% partition cleanup.
 
 ## Repos that were alive during testing
 

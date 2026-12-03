@@ -22,6 +22,7 @@ result-*
 __pycache__/
 *.pyc
 .venv/
+.cache/
 
 # Editor / OS
 .DS_Store

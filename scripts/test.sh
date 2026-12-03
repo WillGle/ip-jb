@@ -45,7 +45,7 @@ echo "== docs =="
 for f in docs/01-overview.md docs/02-requirements.md docs/03-environment-nixos.md \
          docs/04-dfu-ipsw.md docs/05-powdersn0w.md docs/06-post-restore.md \
          docs/07-troubleshooting.md docs/08-recommended-tweaks.md \
-         docs/09-references.md docs/menu-map.md; do
+         docs/09-references.md docs/10-space-cleanup.md docs/menu-map.md; do
   if [[ -s "$f" ]]; then
     echo "ok: $f"
   else
