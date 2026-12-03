@@ -125,57 +125,44 @@ For actual streaming/search in Safari, the only viable route is a host-side
 gateway (below) with a YouTube resolver; the stock app and current YouTube web
 UI are not usable on 5.1.1.
 
-## News and general web
+## Web: Safari first, gateway only as fallback
 
-iOS 5 Safari fails on many modern sites because of:
+Use **Safari directly** for normal browsing. Install the modern root CA profile
+once so HTTPS sites that use Let's Encrypt/Google Trust Services/DigiCert work:
 
-- old certificate trust (Let's Encrypt roots are not trusted);
-- TLS/cipher changes;
-- modern JavaScript/CSS.
+1. Keep the phone on USB and run `./scripts/web-tunnel.sh`.
+2. In Safari, open `http://127.0.0.1:8080/roots.mobileconfig`.
+3. Install the profile (Settings → General → Profile → Install).
+4. Open sites normally, e.g. `https://gleworks.io.vn`.
 
-`scripts/simple-web.py` solves this with **one page and one input**. The easiest
-way is the USB tunnel; no WiFi, LAN, or firewall changes are needed:
+`gleworks.io.vn` is static HTML/CSS and uses a Cloudflare certificate chained to
+**GTS Root R4**; the profile includes GTS R1–R4, ISRG Root X1/X2, DigiCert G2,
+and other current roots. After installing it, Safari should render the real page
+with its original CSS instead of the gateway's simplified text.
+
+If a page still fails because of JavaScript/CSS or an untrusted certificate,
+then use the gateway as a fallback:
 
 ```bash
 ./scripts/web-tunnel.sh
 ```
 
-On the phone, open Safari and go to:
+Open `http://127.0.0.1:8080/`, paste the URL, press **Đi**. The gateway is not
+the default and does not try to replace Safari; it is only there for pages that
+Safari cannot open.
 
-```text
-http://127.0.0.1:8080/
-```
+iOS 5 Safari fails on some sites because of:
 
-Type a URL (`google.com`, `vnexpress.net`) or search words; press **Đi**. The
-server fetches the page with modern TLS, rewrites links/images through the
-gateway, and returns simple HTML. Search words use Bing's RSS results, so Google
-pages also get a working search box. If Chromium is installed on the host, the
-gateway automatically uses it for JS-heavy pages; otherwise it falls back to a
-plain fetch.
+- missing modern roots (fixed by the profile above);
+- modern JavaScript/CSS (not fixable without a newer WebKit);
+- TLS/cipher choices on the server.
 
-Stop the tunnel with:
+For a site you control, set Cloudflare's minimum TLS to 1.0/1.2 and enable
+legacy client support/RSA if Safari still refuses the ECDSA certificate.
 
-```bash
-./scripts/web-tunnel.sh --stop
-```
-
-The phone's WiFi itself is connected to “Will” (the logs showed
-`192.168.1.183`); the LAN gateway port was blocked by the host firewall. If you
-want untethered WiFi browsing, run `python3 scripts/simple-web.py --port 8080`
-instead and allow port 8080:
-
-```nix
-networking.firewall.allowedTCPPorts = [ 8080 ];
-```
-
-Then open `http://<host-lan-ip>:8080/`. The USB tunnel is simpler and uses less
-battery because WiFi can stay off.
-
-The old `news-portal.py` (RSS) and `web-gateway.py` (reader/render modes) are
-still in the repo for power users, but they are not needed for normal browsing.
-
-Limits: the gateway cannot bypass logins, CAPTCHA, Cloudflare challenges, DRM,
-or sites that require native apps. It is a reader/proxy, not a full browser.
+The battery profile keeps the WiFi/Bluetooth daemons loaded; enable **WiFi** in
+Settings when you want to browse, then turn it off again. The gateway and the
+profile download also work over the USB tunnel with WiFi off.
 
 ## Security
 
@@ -194,5 +181,7 @@ or sites that require native apps. It is a reader/proxy, not a full browser.
 ./scripts/navidrome-import.sh --list
 ./scripts/navidrome-import.sh --album <ID>
 ./scripts/youtube-import.sh --url 'https://youtu.be/...'
-./scripts/web-tunnel.sh    # Safari on phone: http://127.0.0.1:8080/
+./scripts/web-tunnel.sh    # install profile, then browse Safari directly
+# Safari: http://127.0.0.1:8080/roots.mobileconfig  (one-time)
+# Fallback only: http://127.0.0.1:8080/
 ```

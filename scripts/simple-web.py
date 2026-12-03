@@ -10,6 +10,7 @@ This is intentionally small: one input, one port, no modes.
 
 import argparse
 import html
+import os
 import re
 import shutil
 import socketserver
@@ -245,6 +246,12 @@ class Handler(socketserver.BaseRequestHandler):
                 return
             parsed = urllib.parse.urlparse(target)
             query = urllib.parse.parse_qs(parsed.query)
+            if parsed.path == "/roots.mobileconfig":
+                path = os.path.join(os.path.dirname(__file__), "..", "config", "modern-roots.mobileconfig")
+                with open(path, "rb") as fh:
+                    payload = fh.read()
+                self.send_bytes(payload, "application/x-apple-aspen-config")
+                return
             if parsed.path == "/img":
                 self.image(query.get("url", [""])[0])
                 return
@@ -257,6 +264,8 @@ class Handler(socketserver.BaseRequestHandler):
                         '<a href="/?url=https%3A%2F%2Fwww.google.com">Google</a> · '
                         '<a href="/?url=https%3A%2F%2Fvnexpress.net">VnExpress</a> · '
                         '<a href="/?url=https%3A%2F%2Fwww.bbc.com%2Fnews">BBC</a></p>'
+                        '<p><a href="/roots.mobileconfig">Cài root CA cho HTTPS</a> '
+                        '(một lần; sau đó mở thẳng trang HTTPS trong Safari)</p>'
                         '<p class="meta">Trang có login/CAPTCHA/DRM có thể không hoạt động.</p>')
                 self.send_html(PAGE.format(title="Web", value="", body=body))
                 return

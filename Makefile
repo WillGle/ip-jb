@@ -17,8 +17,8 @@ help:
 	@echo "  make battery    Show battery-profile daemon status"
 	@echo "  make apps       Show the dumb-phone app cull plan (dry run)"
 	@echo "  make news       Start the RSS news portal on :8081"
-	@echo "  make web        Start the simple web gateway on :8080 (WiFi/LAN)"
-	@echo "  make web-usb    Start the gateway over USB; Safari: 127.0.0.1:8080"
+	@echo "  make web        Start the simple web gateway on :8080 (WiFi/LAN fallback)"
+	@echo "  make web-usb    Start USB tunnel; Safari: install profile, browse Safari"
 	@echo "  make test       Run syntax and consistency checks"
 	@echo "  make clean      Remove local logs and runtime markers"
 

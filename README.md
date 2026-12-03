@@ -69,11 +69,13 @@ sudo ./scripts/setup-udev.sh
 ./scripts/battery-profile.sh --profile safe --status
 ./scripts/battery-profile.sh --profile aggressive --apply
 
-# 10. Optional: cull apps, import Navidrome music/YouTube, run the simple web
+# 10. Optional: cull apps, import Navidrome/YouTube, and install root CAs
 ./scripts/dumbphone-apps.sh --dry-run
 ./scripts/navidrome-import.sh --list      # needs config/navidrome.env
 ./scripts/youtube-import.sh --url 'https://youtu.be/...'
-./scripts/web-tunnel.sh                   # Safari on phone: http://127.0.0.1:8080/
+./scripts/web-tunnel.sh
+# Safari on phone: open http://127.0.0.1:8080/roots.mobileconfig once.
+# Then browse HTTPS sites directly in Safari. Gateway is fallback only.
 ```
 
 If a driver stalls, attach to its tmux session and continue manually:
@@ -152,8 +154,9 @@ iOS 5.1.1 (9B206), activated, Cydia + Melder, OpenSSH
 | `scripts/navidrome-import.sh` | Download a Navidrome album/playlist and import it into Music |
 | `scripts/navidrome.py` | Small Subsonic/OpenSubsonic API client used by the importer |
 | `scripts/youtube-import.sh` | Download YouTube with yt-dlp and import into Videos |
-| `scripts/simple-web.py` | One-box web gateway for iOS 5: type URL/search, press Go |
-| `scripts/web-tunnel.sh` | Expose the gateway over USB; Safari opens 127.0.0.1:8080 |
+| `scripts/simple-web.py` | One-box web gateway for iOS 5: fallback when Safari fails |
+| `scripts/build-root-profile.py` | Build the modern root CA `.mobileconfig` |
+| `scripts/web-tunnel.sh` | Expose the root profile/gateway over USB; Safari 127.0.0.1:8080 |
 | `scripts/news-portal.py` | Optional RSS → simple HTML portal |
 | `scripts/web-gateway.py` | Advanced reader/proxy gateway (optional) |
 | `scripts/collect-logs.sh` | Collect and scrub logs before sharing |
