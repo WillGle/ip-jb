@@ -62,6 +62,12 @@ The data partition has ~14 GB free, so this is effectively free storage. The
 files remain readable through the symlinks; Dictionary and Chinese text still
 work if you need them.
 
+> On this device `/private/var/ipjb-offload` measured **223 MB**, although the
+> originals summed to about **181 MB**. iOS stores some system files with HFS+
+> compression; `cp` writes expanded copies. The system-partition saving is real,
+> and `/private/var` has plenty of room. Restoring an asset needs space for the
+> expanded copy, not the compressed original.
+
 ```bash
 ./scripts/offload-assets.sh --dry-run   # show sizes and planned targets
 ./scripts/offload-assets.sh --yes       # copy, verify, replace with symlinks
