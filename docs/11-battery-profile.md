@@ -18,8 +18,9 @@ music, WiFi/Bluetooth toggles, or SSH:
 - analytics/profiling: `aggregated`, `powerlog`, `sharktrace`, `appleprofilepolicyd`,
   `daily`, `marcoagent`, `awdd`, `gmmd`, `chud.*`
 - iCloud/Apple ID: `ubd`, `syncdefaultsd`, `AOSNotification`
-- App Store/iTunes/OTA: `itunesstored`, `itunescloudd`, `mobileassetd`,
-  `OTATaskingAgent`, `OTACrashCopier`
+- App Store/iTunes/OTA: `itunescloudd`, `mobileassetd`,
+  `OTATaskingAgent`, `OTACrashCopier` (`itunesstored` is kept because
+  MusicImporter uses the local media installer)
 - Game Center/Twitter: `gamed`, `twitterd`
 - Spotlight: `searchd`, `search.appindexer`
 - printing/MIDI/VPN/AirPlay/hotspot: `printd`, `midiserver-ios`, `racoon`,
@@ -122,9 +123,7 @@ after restoring.
 
 ## Next storage/performance steps
 
-The system partition is at **64%** (431 MB free). If you want a true dumb-phone
-home screen, the next step is removing unused app bundles (Mail, Maps, Safari,
-Game Center, Stocks, Weather, YouTube, App Store, iTunes, etc.) and unused
-tweaks (NCSettings, WeeLoader, Boost, iCleaner, BS4iOS, Melder). Keep Phone, SMS,
-Contacts, Settings, Clock, Calculator, Camera, Photos, Music, Notes, Calendar,
-Activator, and SSH/apt.
+The system partition is at **64%** (424 MB free). The app cull is already
+applied: Mail, Maps, Weather, Stocks, Game Center, App Store, iTunes, Nike, and
+the diagnostic apps were moved. Safari and YouTube remain (see below) and the
+music import pipeline is documented in [`12-media-web.md`](12-media-web.md).

@@ -43,7 +43,7 @@ fi
 if printf '%s\n' "$apps" | grep -qi 'com.koutsie.melder'; then
   pass "Melder bundle present"
 else
-  bad "Melder bundle not found"
+  note "Melder is not installed (optional after the minimal profile)."
 fi
 
 echo
@@ -93,7 +93,9 @@ uname -a
 echo "== nvram =="
 nvram -p
 echo "== app paths =="
-ls -d /Applications/Cydia.app /Applications/Melder.app 2>/dev/null || true
+ls -d /Applications/Cydia.app /Applications/Melder.app /Applications/MusicImporter.app 2>/dev/null || true
+echo "== importmusic =="
+[ -x /usr/bin/importmusic ] && echo importmusic-ok || true
 echo "== packages =="
 dpkg -l 2>/dev/null | grep -E "cydia|substrate|openssh" || true
 '
@@ -125,7 +127,17 @@ if [[ -n "$ssh_out" ]]; then
   if printf '%s\n' "$ssh_out" | grep -q '/Applications/Melder.app'; then
     pass "Melder.app exists on device"
   else
-    bad "Melder.app missing on device"
+    note "Melder.app not present (optional)."
+  fi
+  if printf '%s\n' "$ssh_out" | grep -q '/Applications/MusicImporter.app'; then
+    pass "MusicImporter.app exists on device"
+  else
+    note "MusicImporter.app not installed (music import will not work)."
+  fi
+  if printf '%s\n' "$ssh_out" | grep -q 'importmusic-ok'; then
+    pass "importmusic CLI is available"
+  else
+    note "importmusic CLI not present."
   fi
 else
   bad "SSH did not become available."

@@ -56,7 +56,7 @@ sudo ./scripts/setup-udev.sh
 # 6. Build the jailbroken 5.1.1 IPSW and restore
 ./scripts/drive-powdersn0w.sh --yes
 
-# 7. Verify iOS 5.1.1, activation, Cydia/Melder, SSH, NVRAM, battery
+# 7. Verify iOS 5.1.1, activation, Cydia/SSH, NVRAM, battery
 ./scripts/verify-post.sh
 
 # 8. Optional: minimal tweak set and system-partition cleanup (see docs/10)
@@ -68,6 +68,13 @@ sudo ./scripts/setup-udev.sh
 # 9. Optional: battery-first dumb-phone profile (see docs/11)
 ./scripts/battery-profile.sh --profile safe --status
 ./scripts/battery-profile.sh --profile aggressive --apply
+
+# 10. Optional: cull apps, import Navidrome music/YouTube, run web portals (docs/12)
+./scripts/dumbphone-apps.sh --dry-run
+./scripts/navidrome-import.sh --list      # needs config/navidrome.env
+./scripts/youtube-import.sh --url 'https://youtu.be/...'
+python3 scripts/news-portal.py --port 8080
+python3 scripts/web-gateway.py --port 8090
 ```
 
 If a driver stalls, attach to its tmux session and continue manually:
@@ -123,6 +130,7 @@ iOS 5.1.1 (9B206), activated, Cydia + Melder, OpenSSH
 | [`docs/09-references.md`](docs/09-references.md) | Upstream docs, APIs, credits |
 | [`docs/10-space-cleanup.md`](docs/10-space-cleanup.md) | 88% → 64% system-partition cleanup, symlink offload, APT fixes |
 | [`docs/11-battery-profile.md`](docs/11-battery-profile.md) | Safe/aggressive launchd battery profile for a dumb-phone setup |
+| [`docs/12-media-web.md`](docs/12-media-web.md) | App cull, Navidrome → Music, YouTube → Videos, news/web gateway |
 | [`docs/menu-map.md`](docs/menu-map.md) | Exact Legacy iOS Kit menu choices |
 
 ## Scripts
@@ -136,11 +144,17 @@ iOS 5.1.1 (9B206), activated, Cydia + Melder, OpenSSH
 | `scripts/run-kit.sh` | Launch Legacy iOS Kit with the correct flags |
 | `scripts/drive-dfu-ipsw.sh` | Experimental tmux driver for the DFU IPSW step |
 | `scripts/drive-powdersn0w.sh` | Experimental tmux driver for the powdersn0w step |
-| `scripts/verify-post.sh` | Verify 5.1.1, activation, Cydia/Melder, SSH, NVRAM, battery |
+| `scripts/verify-post.sh` | Verify 5.1.1, activation, Cydia/MusicImporter, SSH, NVRAM, battery |
 | `scripts/install-minimal.sh` | Download/install the minimal tweak set over SSH |
 | `scripts/build-deb-manifest.py` | Pick newest arm packages from Cydia `Packages` indexes |
 | `scripts/offload-assets.sh` | Move non-English assets to `/private/var` with verified symlinks |
 | `scripts/battery-profile.sh` | Safe/aggressive launchd profile for battery and dumb-phone use |
+| `scripts/dumbphone-apps.sh` | Move unused stock apps out of `/Applications` (reversible) |
+| `scripts/navidrome-import.sh` | Download a Navidrome album/playlist and import it into Music |
+| `scripts/navidrome.py` | Small Subsonic/OpenSubsonic API client used by the importer |
+| `scripts/youtube-import.sh` | Download YouTube with yt-dlp and import into Videos |
+| `scripts/news-portal.py` | RSS → simple HTML portal for iOS 5 Safari |
+| `scripts/web-gateway.py` | Host-side TLS/JS web gateway with reader mode and Chromium option |
 | `scripts/collect-logs.sh` | Collect and scrub logs before sharing |
 | `scripts/test.sh` | Syntax/consistency checks |
 

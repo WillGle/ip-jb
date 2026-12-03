@@ -17,6 +17,9 @@
             git
             jq
             python3
+            yt-dlp
+            deno
+            ffmpeg
             unzip
             zip
             xxd

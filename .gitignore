@@ -17,6 +17,7 @@ saved/
 tmp*/
 result
 result-*
+config/navidrome.env
 
 # Python
 __pycache__/

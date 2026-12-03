@@ -50,6 +50,16 @@ The kit is licensed GPL-3.0. This repo only orchestrates it.
 - Archive mirror (caution): <https://phucnguyenvlog.pages.dev/>
 - KzlVN (Glass27 is iOS 6 only): <https://kzlvn.pages.dev/>
 
+## Music, YouTube, and web gateway
+
+- Navidrome: <https://www.navidrome.org/>
+- Subsonic API: <https://www.subsonic.org/pages/api.jsp>
+- OpenSubsonic: <https://opensubsonic.netlify.app/>
+- MusicImporter (k0): <https://repo.k0.tel/>
+- yt-dlp: <https://github.com/yt-dlp/yt-dlp>
+- Substreamer (requires iOS 16.4): <https://substreamer.org/>
+- iSub (current requires iOS 13): <https://isub.app/>
+
 ## License of this repo
 
 MIT. See [`LICENSE`](../LICENSE) and [`NOTICE`](../NOTICE).

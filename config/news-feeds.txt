@@ -1,0 +1,6 @@
+# News feeds for scripts/news-portal.py (Name|URL, one per line).
+# Keep the list short; iOS 5 Safari renders one feed at a time.
+BBC World|https://feeds.bbci.co.uk/news/world/rss.xml
+VnExpress|https://vnexpress.net/rss/tin-moi-nhat.rss
+Tuoi Tre|https://tuoitre.vn/rss/tin-moi-nhat.rss
+Hacker News|https://hnrss.org/frontpage

@@ -37,7 +37,9 @@ com.koutsie.melder, "0.9.9", "Melder"
 com.saurik.Cydia, "0.9",
 ```
 
-The script `verify-post.sh` checks both bundles and also looks for `/Applications/Cydia.app` and `/Applications/Melder.app` over SSH.
+The script `verify-post.sh` checks the Cydia bundle and looks for
+`/Applications/Cydia.app` over SSH. Melder and MusicImporter are checked when
+present; Melder is optional after the minimal profile.
 
 ## 3. SSH (OpenSSH)
 
@@ -131,9 +133,10 @@ If it does not return, see [`07-troubleshooting.md`](07-troubleshooting.md).
 | `BuildVersion` | `9B206` |
 | `ActivationState` | `Activated` |
 | Cydia bundle | present |
-| Melder bundle | present |
+| Melder bundle | present initially; optional after minimal profile |
+| MusicImporter | optional (music import) |
 | `/Applications/Cydia.app` | present |
-| `/Applications/Melder.app` | present |
+| `/Applications/Melder.app` | optional after minimal profile |
 | SSH | `root` / `alpine` works |
 | NVRAM | no `boot-ramdisk` |
 | Reboot | returns to 5.1.1, still activated |

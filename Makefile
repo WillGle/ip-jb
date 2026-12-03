@@ -1,6 +1,6 @@
 SHELL := /usr/bin/env bash
 
-.PHONY: help setup fetch udev check dfu downgrade verify tweaks space battery test clean
+.PHONY: help setup fetch udev check dfu downgrade verify tweaks space battery apps news web test clean
 
 help:
 	@echo "iPhone 4 iOS 7.1.2 -> 5.1.1 runbook"
@@ -15,6 +15,9 @@ help:
 	@echo "  make tweaks     Install the minimal tweak set over SSH"
 	@echo "  make space      Show the optional asset offload plan (dry run)"
 	@echo "  make battery    Show battery-profile daemon status"
+	@echo "  make apps       Show the dumb-phone app cull plan (dry run)"
+	@echo "  make news       Start the RSS news portal on :8080"
+	@echo "  make web        Start the web gateway on :8090"
 	@echo "  make test       Run syntax and consistency checks"
 	@echo "  make clean      Remove local logs and runtime markers"
 
@@ -47,6 +50,15 @@ space:
 
 battery:
 	./scripts/battery-profile.sh --profile safe --status
+
+apps:
+	./scripts/dumbphone-apps.sh --dry-run
+
+news:
+	python3 scripts/news-portal.py --port 8080
+
+web:
+	python3 scripts/web-gateway.py --port 8090
 
 test:
 	./scripts/test.sh

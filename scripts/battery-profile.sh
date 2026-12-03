@@ -21,7 +21,6 @@ SAFE_DAEMONS=(
   com.apple.OTATaskingAgent
   com.apple.OTACrashCopier
   com.apple.mobileassetd
-  com.apple.itunesstored
   com.apple.itunescloudd
   com.apple.gamed
   com.apple.twitterd
